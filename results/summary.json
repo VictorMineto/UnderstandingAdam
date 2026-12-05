@@ -1,0 +1,113 @@
+{
+  "engine": "Python / Numba float64",
+  "profile": "standard",
+  "rates": [
+    {
+      "k": 4,
+      "predicted": -0.07257069283483537,
+      "observed": -0.07257069283485679,
+      "relative_error": 2.950972799453666e-13
+    },
+    {
+      "k": 6,
+      "predicted": -0.054428019626126534,
+      "observed": -0.054428019626143194,
+      "relative_error": 3.0619951019161817e-13
+    },
+    {
+      "k": 8,
+      "predicted": -0.04838046188989025,
+      "observed": -0.04838046188990545,
+      "relative_error": 3.141931159689193e-13
+    }
+  ],
+  "regimes": [
+    {
+      "beta2": 0.91,
+      "local_stable": true,
+      "min_log10_loss": -211.76335947982963,
+      "final_log10_loss": -211.76335947982963,
+      "max_log10_coupling": 103.78202022432389,
+      "increasing_steps": 0
+    },
+    {
+      "beta2": 0.895,
+      "local_stable": false,
+      "min_log10_loss": -111.99571277481743,
+      "final_log10_loss": -17.42086211475443,
+      "max_log10_coupling": 59.09668396295442,
+      "increasing_steps": 2252
+    },
+    {
+      "beta2": 0.8,
+      "local_stable": false,
+      "min_log10_loss": -38.668590273265735,
+      "final_log10_loss": -16.81008639006218,
+      "max_log10_coupling": 26.595670067299746,
+      "increasing_steps": 2418
+    }
+  ],
+  "epsilon": [
+    {
+      "epsilon": 0.0,
+      "final_log10_loss": -163.05240377692388,
+      "late_slope": -0.07257069283485679
+    },
+    {
+      "epsilon": 1e-16,
+      "final_log10_loss": -34.4690097680182,
+      "late_slope": -0.0006233615115258615
+    },
+    {
+      "epsilon": 1e-08,
+      "final_log10_loss": -18.566430003714945,
+      "late_slope": -0.0005366225017385879
+    }
+  ],
+  "phase": [
+    {
+      "label": "phase",
+      "k": 4,
+      "n": 31,
+      "steps": 10000,
+      "total": 961,
+      "stable": 465,
+      "stable_deep": 465,
+      "other_deep": 30,
+      "nonfinite": 0
+    },
+    {
+      "label": "phase",
+      "k": 6,
+      "n": 31,
+      "steps": 10000,
+      "total": 961,
+      "stable": 553,
+      "stable_deep": 522,
+      "other_deep": 0,
+      "nonfinite": 0
+    },
+    {
+      "label": "horizon",
+      "k": 4,
+      "n": 21,
+      "steps": 100000,
+      "total": 441,
+      "stable": 210,
+      "stable_deep": 210,
+      "other_deep": 20,
+      "nonfinite": 0
+    },
+    {
+      "label": "horizon",
+      "k": 6,
+      "n": 21,
+      "steps": 100000,
+      "total": 441,
+      "stable": 252,
+      "stable_deep": 252,
+      "other_deep": 0,
+      "nonfinite": 0
+    }
+  ]
+}

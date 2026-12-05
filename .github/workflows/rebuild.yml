@@ -1,0 +1,55 @@
+name: Rebuild reference results
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Regenerate Python reference results'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q
+      - run: python -m understanding_adam --profile standard --output runs
+      - name: Validate standard sweep and replace reference outputs
+        run: |
+          python - <<'PY'
+          import json, pathlib, shutil, platform, os, numpy, numba, matplotlib
+          run = pathlib.Path('runs')
+          data = json.loads((run/'results/summary.json').read_text())
+          assert len(data['rates']) == 3
+          assert all(r['relative_error'] < 1e-8 for r in data['rates'])
+          assert sum(r['total'] for r in data['phase']) == 2804
+          assert all(r['nonfinite'] == 0 for r in data['phase'])
+          assert len(list((run/'figures').glob('*.svg'))) == 12
+          (run/'results/environment.json').write_text(json.dumps({
+              'python': platform.python_version(), 'numpy': numpy.__version__,
+              'numba': numba.__version__, 'matplotlib': matplotlib.__version__,
+              'source_commit': os.environ['GITHUB_SHA']
+          }, indent=2)+'\n')
+          for name in ('figures', 'results'):
+              shutil.rmtree(name)
+              shutil.copytree(run/name, name)
+          p = pathlib.Path('README.md')
+          s = p.read_text()
+          s = s.replace('The figures above and the committed CSV/JSON files are **historical outputs from the original numerical implementation**, retained as regression references during the Python migration. The Python pipeline independently generates its own data and figures in the output directory; it does not read or copy these reference values.', 'The committed figures and CSV/JSON outputs were regenerated independently with the Python pipeline using the standard profile. Numerical measurements and environment metadata are available in [results/summary.json](results/summary.json) and [results/environment.json](results/environment.json).')
+          s = s.replace('Historical measured', 'Python measured').replace('The long-horizon historical sweep covered 882 configurations; all 462 classified as locally stable reached a loss below 1e-40.', 'The long-horizon sweep covers 882 configurations; see the phase entries in the JSON summary for empirical counts.')
+          s = s.replace('Historical reference figures', 'Python reference figures').replace('Historical reference data', 'Python reference data')
+          p.write_text(s)
+          PY
+      - name: Publish regenerated reference data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add figures results README.md
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish validated Python reference experiments"
+          git push origin HEAD:main
